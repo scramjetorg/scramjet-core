@@ -5,6 +5,7 @@ const distManifest = {
   name: sourceManifest.name,
   version: sourceManifest.version,
   description: sourceManifest.description,
+  private: true,
   type: "module",
   exports: {
     ".": {
@@ -14,6 +15,7 @@ const distManifest = {
   },
   types: "./index.d.ts",
   engines: sourceManifest.engines,
+  dependencies: sourceManifest.dependencies,
   author: sourceManifest.author,
   license: sourceManifest.license,
   repository: sourceManifest.repository,

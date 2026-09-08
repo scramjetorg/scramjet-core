@@ -6,6 +6,7 @@ import {
   type TransformCallback,
   type TransformOptions,
 } from "node:stream";
+import { DROP, ofca } from "@scramjet/ofca";
 
 const SKIP = Symbol("scramjet-core-skip");
 
@@ -15,7 +16,15 @@ export type Mapper<Input, Output> = (
 ) => Output | PromiseLike<Output>;
 
 export interface DataStreamOptions<Input = unknown, Output = unknown> extends TransformOptions {
+  /** Maximum number of mapper calls that may be in flight. Defaults to one for legacy stream behavior. */
+  concurrency?: number;
   promiseTransform?: Mapper<Input, Output | typeof SKIP>;
+}
+
+interface TransformInput<Input> {
+  callback: TransformCallback;
+  chunk: Input;
+  encoding: BufferEncoding;
 }
 
 export class StreamError extends Error {
@@ -26,12 +35,23 @@ export class StreamError extends Error {
 }
 
 export class PromiseTransformStream<Input = unknown, Output = unknown> extends Transform {
+  readonly #concurrency: number;
+  #inputEnded = false;
+  #inputWaiter?: (input: TransformInput<Input> | undefined) => void;
+  #nextInput?: TransformInput<Input>;
   readonly #promiseTransform?: Mapper<Input, Output | typeof SKIP>;
+  #readableWaiter?: () => void;
+  #run: Promise<void> = Promise.resolve();
 
   constructor(options: DataStreamOptions<Input, Output> = {}) {
-    const { promiseTransform, ...streamOptions } = options;
+    const { concurrency = 1, promiseTransform, ...streamOptions } = options;
     super(streamOptions);
+    this.#concurrency = concurrency;
     this.#promiseTransform = promiseTransform as Mapper<Input, Output | typeof SKIP> | undefined;
+    this.#run = this.#consume();
+    void this.#run.catch((error: unknown) => {
+      if (!this.destroyed) this.destroy(error as Error);
+    });
   }
 
   protected async transformValue(
@@ -43,15 +63,95 @@ export class PromiseTransformStream<Input = unknown, Output = unknown> extends T
       : (chunk as unknown as Output);
   }
 
+  async *#source(): AsyncGenerator<TransformInput<Input>> {
+    while (true) {
+      const input = await this.#takeInput();
+      if (!input) return;
+      input.callback();
+      yield input;
+    }
+  }
+
+  #takeInput(): Promise<TransformInput<Input> | undefined> {
+    if (this.#nextInput) {
+      const input = this.#nextInput;
+      this.#nextInput = undefined;
+      return Promise.resolve(input);
+    }
+    if (this.#inputEnded) return Promise.resolve(undefined);
+    return new Promise<TransformInput<Input> | undefined>((resolve) => {
+      this.#inputWaiter = resolve;
+    });
+  }
+
+  #endInput(error?: Error | null): void {
+    if (this.#inputEnded) return;
+    this.#inputEnded = true;
+
+    const input = this.#nextInput;
+    this.#nextInput = undefined;
+    if (input) input.callback(error ?? new Error("PromiseTransformStream was destroyed"));
+
+    const resolve = this.#inputWaiter;
+    this.#inputWaiter = undefined;
+    resolve?.(undefined);
+  }
+
+  async #consume(): Promise<void> {
+    for await (const value of ofca<TransformInput<Input>, Output | typeof DROP>(
+      this.#source(),
+      async ({ chunk, encoding }) => {
+        const transformed = await this.transformValue(chunk, encoding);
+        return transformed === SKIP ? DROP : transformed as Output;
+      },
+      { concurrency: this.#concurrency },
+    )) {
+      if (this.destroyed) return;
+      // Node treats an undefined transform result as no output; preserve that behavior.
+      if (typeof value !== "undefined" && !this.push(value)) {
+        await new Promise<void>((resolve) => {
+          this.#readableWaiter = resolve;
+        });
+      }
+    }
+  }
+
+  override _read(size: number): void {
+    super._read(size);
+    const resolve = this.#readableWaiter;
+    this.#readableWaiter = undefined;
+    resolve?.();
+  }
+
   override _transform(
     chunk: Input,
     encoding: BufferEncoding,
     callback: TransformCallback,
   ): void {
-    void this.transformValue(chunk, encoding).then(
-      (value) => callback(null, value === SKIP ? undefined : value),
+    const input = { callback, chunk, encoding };
+    const resolve = this.#inputWaiter;
+    if (resolve) {
+      this.#inputWaiter = undefined;
+      resolve(input);
+    } else {
+      this.#nextInput = input;
+    }
+  }
+
+  override _flush(callback: TransformCallback): void {
+    this.#endInput();
+    void this.#run.then(
+      () => callback(),
       (error: unknown) => callback(error as Error),
     );
+  }
+
+  override _destroy(error: Error | null, callback: (error?: Error | null) => void): void {
+    this.#endInput(error);
+    const resolve = this.#readableWaiter;
+    this.#readableWaiter = undefined;
+    resolve?.();
+    callback(error);
   }
 }
 

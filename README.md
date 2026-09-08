@@ -1,6 +1,6 @@
 # Scramjet Core
 
-Scramjet Core v5 is a dependency-free ESM stream-transform foundation for Node.js 22 and newer. It provides object, string, buffer, and grouped stream primitives with ordered asynchronous transforms.
+Scramjet Core v5 is an OFCA-backed ESM stream-transform foundation for Node.js 22 and newer. It provides object, string, buffer, and grouped stream primitives with ordered asynchronous transforms.
 
 ```js
 import { DataStream } from "scramjet-core";
@@ -21,7 +21,7 @@ const values = await DataStream
 - `MultiStream`: a group of readable streams with `add`, `remove`, and `mux`.
 - `PromiseTransformStream` and `StreamError`: lower-level transform and error primitives.
 
-Mapper and predicate promises are processed in input order. Source conversion accepts Node readable streams, synchronous iterables, asynchronous iterables, and promises resolving to those sources. Mapper failures destroy the derived stream and are observable through normal Node stream error handling.
+Mapper and predicate promises are processed in input order. `PromiseTransformStream` accepts an optional positive integer `concurrency`; it defaults to one to preserve legacy sequential stream behavior. Source conversion accepts Node readable streams, synchronous iterables, asynchronous iterables, and promises resolving to those sources. Mapper failures destroy the derived stream and are observable through normal Node stream error handling.
 
 ## v5 migration
 
@@ -29,10 +29,14 @@ v5 intentionally replaces the legacy CommonJS/plugin/module-loader surface and i
 
 ## Development
 
-The repository package is private development input. `dist/` is the self-contained publishable package.
+The root workspace provides the local integration environment. From the repository root, install the workspaces and build OFCA; npm links `@scramjet/ofca` to the local workspace, whose package exports resolve to its generated `dist` artifact. A standalone install from this directory resolves the public `@scramjet/ofca` npm package instead.
 
 ```sh
+# From the repository root:
 npm install
+npm run build --workspace @scramjet/ofca
+# Or, for a standalone Core install from this directory:
+npm ci --workspaces=false
 npm run build
 npm test
 npm run coverage
@@ -41,7 +45,7 @@ npm run check
 npm run pack:check
 ```
 
-`dist/` contains only compiled ESM, generated declarations, a sanitized package manifest, this README, and the MIT license.
+`dist/` contains compiled ESM, generated declarations, a private local-only manifest, this README, and the MIT license.
 
 ## License
 
