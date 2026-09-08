@@ -9,10 +9,14 @@
   },
   "scripts": {
     "clean": "node scripts/clean.mjs",
-    "build": "npm run clean && tsc --project tsconfig.build.json && node scripts/assemble-dist.mjs",
+    "build:types": "tsc --project tsconfig.build.json",
+    "build": "npm run clean && npm run build:types && node scripts/assemble-dist.mjs",
     "test": "npm run build && node --test test/*.test.js",
     "coverage": "npm run build && c8 --include=\"dist/**/*.js\" --reporter=text --reporter=lcov --reports-dir=coverage node --test test/*.test.js",
-    "typecheck": "npm run build && tsc --noEmit --project test/tsconfig.json",
+    "typecheck:source": "tsc --project tsconfig.source.json",
+    "typecheck:declarations": "npm run build",
+    "typecheck:contract": "tsc --project test/tsconfig.json",
+    "typecheck": "npm run typecheck:source && npm run typecheck:declarations && npm run typecheck:contract",
     "check": "biome check .",
     "pack:check": "npm run build && npm pack --dry-run ./dist"
   },

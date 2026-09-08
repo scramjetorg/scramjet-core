@@ -47,6 +47,8 @@ npm run pack:check
 
 `dist/` contains compiled ESM, generated declarations, a private local-only manifest, this README, and the MIT license.
 
+`npm run typecheck` first strictly checks source against the Node 22 declarations, then builds the generated declarations, and finally compiles the consumer contract in `test/signatures.test.ts` against `dist/index.d.ts`.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).

@@ -1,16 +1,11 @@
 {
+  "extends": "./tsconfig.source.json",
   "compilerOptions": {
     "declaration": true,
     "declarationMap": false,
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
+    "noEmit": false,
     "outDir": ".build",
     "rootDir": "src",
-    "skipLibCheck": true,
-    "sourceMap": false,
-    "strict": true,
-    "target": "ES2024",
-    "verbatimModuleSyntax": true
-  },
-  "include": ["src/**/*.ts"]
+    "sourceMap": false
+  }
 }
