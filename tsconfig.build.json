@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.source.json",
+  "compilerOptions": {
+    "declaration": true,
+    "declarationMap": false,
+    "noEmit": false,
+    "outDir": ".build",
+    "rootDir": "src",
+    "sourceMap": false
+  }
+}
