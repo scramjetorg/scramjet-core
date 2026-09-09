@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
 const {test} = require("node:test");
-const {DataStream} = require("../..");
+const {DataStream, errors: {StreamError}} = require("../..");
 const {createOfcaTransform} = require("../../lib/util/ofca-transform");
 
 const delay = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
@@ -199,6 +199,29 @@ test("OFCA runner settles one callback and one flush failure", async () => {
     await assert.rejects(runner.flush(), error => error === failure);
     assert.equal(callbacks, 1);
     assert.equal(callbackError, failure);
+});
+
+test("OFCA reports an unread admitted failure without starting the sentinel", async () => {
+    const failure = new Error("admitted failure");
+    const started = [];
+    const stream = DataStream.fromArray(["success", "failure", "sentinel"], {
+        maxParallel: 2,
+        highWaterMark: 64
+    }).map(async value => {
+        started.push(value);
+        if (value === "failure") throw failure;
+        return value;
+    });
+
+    const error = await within(new Promise((resolve, reject) => {
+        stream.once("error", resolve);
+        stream.once("end", () => reject(new Error("unread stream unexpectedly ended")));
+    }), 1000, "unread admitted failure was not emitted");
+
+    assert.ok(error instanceof StreamError);
+    assert.equal(error.cause, failure);
+    assert.equal(error.chunk, "failure");
+    assert.deepEqual(started, ["success", "failure"]);
 });
 
 test("OFCA runner reports a live admitted failure once through its terminal hook", async () => {

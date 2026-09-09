@@ -69,6 +69,7 @@ module.exports = {
         test.expect(3);
 
         getStream()
+            .setOptions({maxParallel: 23})
             .map(decorateAsynchronouslyWithError)
             .once("error", (e, chunk) => {
                 test.ok(true, "Should emit error");
