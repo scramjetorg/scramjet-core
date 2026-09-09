@@ -48,7 +48,7 @@
     "node": ">=22.0.0"
   },
   "dependencies": {
-    "@scramjet/ofca": "^0.1.0"
+    "@scramjet/ofca": "^0.2.0"
   },
   "author": "Scramjet Sp z o.o. <open-source@scramjet.org>",
   "license": "MIT",
