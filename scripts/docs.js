@@ -31,7 +31,7 @@ function type(doclet) {
 function render(name, data) {
     const className = {"data-stream": "DataStream", "buffer-stream": "BufferStream", "string-stream": "StringStream", "multi-stream": "MultiStream"}[name];
     const docs = data.filter(doclet => {
-        if (doclet.ignore || doclet.scope === "inner") return false;
+        if (doclet.ignore || doclet.undocumented || doclet.scope === "inner") return false;
         if (doclet.kind === "class" || doclet.kind === "module") return true;
         if (!doclet.name || !doclet.memberof || doclet.memberof.includes("<anonymous>")) return false;
         return name === "index" ? doclet.memberof === "module:scramjet" : doclet.memberof.endsWith(`.${className}`);

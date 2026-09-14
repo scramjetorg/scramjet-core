@@ -2,9 +2,7 @@
 
 # StringStream
 
-## module:scramjet.StringStream#buffer
-
-## module:scramjet.StringStream#encoding
+Constructs the stream with the given encoding
 
 ## module:scramjet.StringStream#shift
 
@@ -54,8 +52,6 @@ DataStream derivative and isn't the typical node.js stream so you can do
 all your transforms when you like.
 
 **Returns:** BufferStream — The converted stream.
-
-## module:scramjet.StringStream#toStringStream
 
 ## module:scramjet.StringStream#parse
 

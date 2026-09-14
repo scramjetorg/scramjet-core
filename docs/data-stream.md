@@ -2,6 +2,8 @@
 
 # DataStream
 
+Create the DataStream.
+
 ## module:scramjet.DataStream#from
 
 Returns a DataStream from pretty much anything sensibly possible.
