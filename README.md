@@ -7,8 +7,7 @@
 Scramjet core
 ===============
 
-This is the minimal, dependency free version of [`scramjet`](https://github.com/scramjetorg/scramjet) used as of Scramjet
-version 3.0.0 as a base for `scramjet` and scramjet plugins.
+This is the minimal core stream package for [`scramjet`](https://github.com/scramjetorg/scramjet).
 
 Unless you are sure, you should be better off with using the main repo and module.
 
@@ -84,7 +83,6 @@ Here's the list of the exposed classes and methods, please review the specific d
 * [`scramjet.BufferStream`](docs/buffer-stream.md) - a DataStream of Buffers.
 * [`scramjet.StringStream`](docs/string-stream.md) - a DataStream of Strings.
 * [`scramjet.MultiStream`](docs/multi-stream.md) - a DataStream of Strings.
-* [more on plugins](docs/plugins.md) - a description and link.
 
 Note that:
 
@@ -156,7 +154,7 @@ await (DataStream.from(aStream) // create a DataStream
 * [`dataStream.race(functions) ↺`](docs/data-stream.md#module_scramjet.DataStream+race) - Processes a number of functions in parallel, returns the first resolved.
 * [`dataStream.unorder(func)`](docs/data-stream.md#module_scramjet.DataStream+unorder) - Allows processing items without keeping order
 * [`dataStream.into(func, into) ↺`](docs/data-stream.md#module_scramjet.DataStream+into) - Allows own implementation of stream chaining.
-* [`dataStream.use(func) ↺`](docs/data-stream.md#module_scramjet.DataStream+use) - Calls the passed method in place with the stream as first argument, returns result.
+* [`dataStream.use(func) ↺`](docs/data-stream.md#module_scramjet.DataStream+use) - Applies a direct callback, generator, or Transform in place.
 * [`dataStream.run() ⇄`](docs/data-stream.md#module_scramjet.DataStream+run) - Consumes all stream items doing nothing. Resolves when the stream is ended.
 * [`dataStream.tap() ↺`](docs/data-stream.md#module_scramjet.DataStream+tap) - Stops merging transform Functions at the current place in the command chain.
 * [`dataStream.whenRead() ⇄`](docs/data-stream.md#module_scramjet.DataStream+whenRead) - Reads a chunk from the stream and resolves the promise when read.

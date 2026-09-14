@@ -10,10 +10,7 @@ test("CommonJS package root exposes the legacy API", () => {
     assert.equal(typeof scramjet.MultiStream, "function");
 });
 
-test("legacy deep imports remain CommonJS-compatible", () => {
-    assert.equal(require("../../lib/index"), require("../.."));
-    for (const name of ["data-stream", "buffer-stream", "string-stream", "multi-stream"]) {
-        assert.equal(typeof require(`../../lib/${name}`), "function");
-    }
-    assert.equal(typeof require("../../lib/util/utils"), "object");
+test("unsupported extension and deep-import surfaces are unavailable", () => {
+    assert.equal("plugin" in require("../.."), false);
+    assert.throws(() => require("scramjet-core/lib/data-stream"), {code: "ERR_PACKAGE_PATH_NOT_EXPORTED"});
 });

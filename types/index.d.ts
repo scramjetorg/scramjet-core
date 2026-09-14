@@ -3,7 +3,7 @@ import {Readable, Writable, Transform, TransformOptions} from "node:stream";
 
 declare namespace Scramjet {
     type MaybePromise<T> = T | Promise<T>;
-    type Input<T> = T[] | Iterable<T> | AsyncIterable<T> | Readable | DataStream<T> | Promise<Input<T>> | (() => Input<T>) | string;
+    type Input<T> = T[] | Iterable<T> | AsyncIterable<T> | Readable | DataStream<T> | Promise<Input<T>> | (() => Input<T>);
     interface DataStreamOptions extends TransformOptions {
         promiseTransform?: (chunk: any) => MaybePromise<any>;
         promiseWrite?: (chunk: any) => MaybePromise<void>;
@@ -12,8 +12,6 @@ declare namespace Scramjet {
     }
     type TransformCallback<T, U> = (chunk: T, ...args: any[]) => MaybePromise<U>;
     interface CreateModuleOptions<T = any> { StreamClass?: DataStreamConstructor<T>; [key: string]: any; }
-    interface StreamMixin { constructor?: (...args: any[]) => any; [key: string]: any; }
-    interface ScramjetPlugin { [key: string]: any; }
 
     class DataStream<T = any> extends Transform {
         constructor(options?: DataStreamOptions);
@@ -27,7 +25,7 @@ declare namespace Scramjet {
         race<U>(functions: Array<(value: T) => MaybePromise<U>>): DataStream<U>;
         unorder<U>(callback: TransformCallback<T, U>): DataStream<U>;
         into(callback: (stream: DataStream<any>, value: T) => MaybePromise<any>, into: DataStream<any>): DataStream<any>;
-        use(module: any, ...args: any[]): DataStream<any>;
+        use(module: ((stream: DataStream<T>, ...args: any[]) => any) | GeneratorFunction | Transform, ...args: any[]): DataStream<any>;
         each(callback: TransformCallback<T, any>): this;
         tap(): this;
         catch(callback: (error: Error) => any): this;
@@ -97,8 +95,6 @@ declare namespace Scramjet {
         fromArray: typeof fromArray;
         createTransformModule: typeof createTransformModule;
         createReadModule: typeof createReadModule;
-        plugin(mixins: ScramjetPlugin): Api;
-        API(version: number): Api | undefined;
     }
 }
 

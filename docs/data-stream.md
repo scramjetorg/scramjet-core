@@ -19,9 +19,6 @@ You can also pass a `Function` or `AsyncFunction` that will be executed and it's
 passed again to `from` and piped to the initially returned stream. Any additional arguments will be
 passed as arguments to the function.
 
-If a `String` is passed, scramjet will attempt to resolve it as a module and use the outcome
-as an argument to `from` as in the Function case described above. For more information see {@link modules.md}
-
 A simple example from a generator:
 
 ```javascript
@@ -40,7 +37,7 @@ DataStream
 
 | Name | Type | Description |
 | --- | --- | --- |
-| input | Array | Iterable.<any> | AsyncGeneratorFunction | GeneratorFunction | AsyncFunction | Promise.<any> | function | string | Readable | argument to be turned into new stream |
+| input | Array | Iterable.<any> | AsyncGeneratorFunction | GeneratorFunction | AsyncFunction | Promise.<any> | function | Readable | argument to be turned into new stream |
 | options | DataStreamOptions | Writable | options for creation of a new stream or the target stream |
 | ...args | Array.<any> | additional arguments for the stream - will be passed to the function or generator |
 
@@ -199,16 +196,14 @@ It returns the DataStream passed as the second argument.
 
 Calls the passed method in place with the stream as first argument, returns result.
 
-The main intention of this method is to run scramjet modules - transforms that allow complex transforms of
-streams. These modules can also be run with [scramjet-cli](https://github.com/signicode/scramjet-cli) directly
-from the command line.
+The method composes a direct callback, generator, or Transform stream.
 
 ### Parameters
 
 | Name | Type | Description |
 | --- | --- | --- |
-| func | AsyncGeneratorFunction | GeneratorFunction | UseCallback | string | Readable | if passed, the function will be called on self to add an option to inspect the stream in place, while not breaking the transform chain. Alternatively this can be a relative path to a scramjet-module. Lastly it can be a Transform stream. |
-| ...parameters | Array.<any> | any additional parameters top be passed to the module |
+| func | AsyncGeneratorFunction | GeneratorFunction | UseCallback | Transform | Readable | direct callback, generator, or Transform stream to compose with this stream |
+| ...parameters | Array.<any> | any additional parameters passed to the callback or generator |
 
 ## module:scramjet.DataStream#run
 
@@ -225,9 +220,8 @@ The function returns a promise that is resolved when the stream ends.
 
 Creates a pipeline of streams and returns a scramjet stream.
 
-This is similar to node.js stream pipeline method, but also takes scramjet modules
-as possibilities in an array of transforms. It may be used to run a series of non-scramjet
-transform streams.
+This is similar to node.js stream pipeline method, and accepts direct callbacks,
+generators, and Transform streams.
 
 The first argument is anything streamable and will be sanitized by {@link DataStream..from}.
 
@@ -239,7 +233,7 @@ Each following argument will be understood as a transform and can be any of:
 
 | Name | Type | Description |
 | --- | --- | --- |
-| readable | Array | Iterable.<any> | AsyncGeneratorFunction | GeneratorFunction | AsyncFunction | function | string | Readable | the initial readable argument that is streamable by scramjet.from |
+| readable | Array | Iterable.<any> | AsyncGeneratorFunction | GeneratorFunction | AsyncFunction | function | Readable | the initial readable argument that is streamable by scramjet.from |
 | ...transforms | Array.<(AsyncFunction|function()|Transform)> | Transform functions (as in {@link DataStream..use}) or Transform streams (any number of these as consecutive arguments) |
 
 **Returns:** DataStream — a new DataStream instance of the resulting pipeline

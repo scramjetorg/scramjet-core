@@ -658,28 +658,6 @@ module.exports = {
             test.deepEqual(await out.toArray(), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "Must carry the items from an async stream");
             test.done();
         },
-        async string_simple(test) {
-            test.expect(2);
-
-            const stream = DataStream.fromArray([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-
-            const out = stream.use("../lib/usetest/simple", 2);
-
-            test.ok(out instanceof DataStream, "Must return a stream synchonously");
-            test.deepEqual(await out.toArray(), [3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "Must carry the items from an async stream");
-            test.done();
-        },
-        async string_async(test) {
-            test.expect(2);
-
-            const stream = DataStream.fromArray([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-
-            const out = stream.use("../lib/usetest/async");
-
-            test.ok(out instanceof DataStream, "Must return a stream synchonously");
-            test.deepEqual(await out.toArray(), [2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "Must carry the items from an async stream");
-            test.done();
-        },
         async generator(test) {
             test.expect(6);
 
@@ -855,22 +833,4 @@ module.exports = {
             orgStream.emit("error", new Error("Hello!"));
         }
     },
-    test_mod: {
-        async string_arg(test) {
-            test.expect(1);
-
-            try {
-                const ret = await (
-                    DataStream.fromArray([0, 1, 2, 3, 4])
-                        .use("../lib/modtest")
-                        .toArray()
-                );
-                test.deepEqual(ret, [1, 2, 3, 4, 5], "Should identify and load the right module, relative to __dirname");
-            } catch (e) {
-                test.fail("Should not throw: " + e.stack);
-            }
-
-            test.done();
-        }
-    }
 };

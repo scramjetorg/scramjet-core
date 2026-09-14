@@ -84,7 +84,7 @@ Creates a pipeline of streams and returns a scramjet stream.
 
 | Name | Type | Description |
 | --- | --- | --- |
-| readable | Array | Iterable.<any> | AsyncGeneratorFunction | GeneratorFunction | AsyncFunction | function | string | Readable | the initial readable argument that is streamable by scramjet.from |
+| readable | Array | Iterable.<any> | AsyncGeneratorFunction | GeneratorFunction | AsyncFunction | function | Readable | the initial readable argument that is streamable by scramjet.from |
 | ...transforms | Array.<(AsyncFunction|function()|Transform)> | Transform functions (as in {@link DataStream..use}) or Transform streams (any number of these as consecutive arguments) |
 
 **Returns:** BufferStream — a new StringStream instance of the resulting pipeline

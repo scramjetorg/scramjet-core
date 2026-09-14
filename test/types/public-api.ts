@@ -21,7 +21,6 @@ void new scramjet.BufferStream().stringify("utf8");
 scramjet.ScramjetOptions.declare(scramjet.DataStream, "example", {chained: true});
 void new scramjet.StringStream().split("\n").parse(line => line.length);
 void new scramjet.BufferStream().breakup(2);
-void scramjet.plugin({customMethod() { return this; }});
 
 // These members were present in an older declaration but are not public runtime APIs.
 // @ts-expect-error DataStream has no instance fromArray.

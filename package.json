@@ -3,6 +3,12 @@
   "version": "5.0.0",
   "description": "A pluggable minimal version of Scramjet that focuses only on stream transform and exposes only core features",
   "main": "lib/index.js",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "require": "./lib/index.js"
+    }
+  },
   "types": "types/index.d.ts",
   "directories": {
     "lib": "lib/",
