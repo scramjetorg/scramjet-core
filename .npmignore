@@ -18,7 +18,6 @@ node_modules/
 jspm_packages/
 typings/
 .npm
-.eslintcache
 .node_repl_history
 *.tgz
 .yarn-integrity
@@ -28,10 +27,7 @@ yarn.lock
 
 ### Special
 
-gulpfile.js
 .vscode/
 _config.yml
-.eslintrc
 .travis.yml
-.eslintignore
 .editorconfig

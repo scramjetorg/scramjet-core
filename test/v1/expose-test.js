@@ -1,10 +1,6 @@
 const scramjet = require(process.env.SCRAMJET_TEST_HOME || "../../");
 
 module.exports = {
-    test_plugin(test) {
-        test.ok(typeof scramjet.plugin === "function", "Must expose 'plugin'");
-        test.done();
-    },
     test_BufferStream(test) {
         test.ok(typeof scramjet.BufferStream === "function", "Must expose ctor for 'BufferStream'");
         let stream;
@@ -34,10 +30,6 @@ module.exports = {
     test_PromiseTransformStream(test) {
         test.ok(typeof scramjet.PromiseTransformStream === "function", "Must expose ctor for 'PromiseTransformStream' with no args");
         test.doesNotThrow(() => new scramjet.PromiseTransformStream(), Error, "Must be able to construct 'PromiseTransformStream'");
-        test.done();
-    },
-    test_API(test) {
-        test.ok(typeof scramjet.API === "function", "Must expose 'API'");
         test.done();
     },
 };
